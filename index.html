@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Nest — Python सीखें Basic से Advanced तक</title>
+    <style>
+        /* ===== CSS RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-code: #0a0a15;
+            --text-primary: #e8e8f0;
+            --text-secondary: #a8a8c8;
+            --accent: #00d4ff;
+            --accent2: #7c3aed;
+            --accent3: #10b981;
+            --accent4: #f59e0b;
+            --accent5: #ef4444;
+            --border: #2a2a4a;
+            --shadow: 0 8px 32px rgba(0,0,0,0.4);
+            --radius: 16px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+        /* ===== SPLASH SCREEN ===== */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-logo {
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: splashPulse 1.5s ease-in-out infinite alternate;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+        }
+        @keyframes splashPulse {
+            0% { transform: scale(1); filter: brightness(1); }
+            100% { transform: scale(1.06); filter: brightness(1.3); }
+        }
+        .splash-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: splashFadeIn 1s ease 0.5s forwards;
+        }
+        @keyframes splashFadeIn {
+            to { opacity: 1; }
+        }
+        .splash-loader {
+            margin-top: 2.5rem;
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: splashSpin 0.8s linear infinite, splashFadeIn 0.5s ease 1s forwards;
+            opacity: 0;
+        }
+        @keyframes splashSpin {
+            to { transform: rotate(360deg); }
+        }
+        .splash-dots {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 1.5rem;
+            opacity: 0;
+            animation: splashFadeIn 0.5s ease 1.5s forwards;
+        }
+        .splash-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+        .splash-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .splash-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+        .splash-code {
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            color: var(--accent3);
+            font-size: 1rem;
+            margin-top: 1.2rem;
+            min-height: 1.8rem;
+            border-right: 2px solid var(--accent3);
+            overflow: hidden;
+            white-space: nowrap;
+            animation: blink 0.7s step-end infinite;
+        }
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: rgba(15,15,26,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .navbar .logo span { color: var(--accent); }
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .nav-links button {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .nav-links button:hover,
+        .nav-links button.active {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+        }
+        .nav-links button.active { color: #000; font-weight: 700; }
+
+        /* ===== MAIN CONTAINER ===== */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ===== SECTION HEADERS ===== */
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .section-header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== MODE CARDS GRID ===== */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .mode-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .mode-card:hover::before { transform: scaleX(1); }
+        .mode-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        .mode-card .icon {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+        .mode-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+        .mode-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .mode-card .badge {
+            display: inline-block;
+            background: var(--accent2);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .content-area {
+            display: none;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            min-height: 500px;
+            animation: fadeIn 0.4s ease;
+        }
+        .content-area.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== LESSON STYLES ===== */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .lesson-nav .track-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .lesson-nav .track-info .level {
+            background: var(--accent2);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .lesson-nav .progress-bar {
+            flex: 1;
+            min-width: 150px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .lesson-nav .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent3));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .lesson-nav .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .lesson-nav .nav-buttons button {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1.2rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .lesson-nav .nav-buttons button:hover {
+            border-color: var(--accent);
+            background: rgba(0,212,255,0.1);
+        }
+
+        .lesson-content { margin-bottom: 2rem; }
+        .lesson-content h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+        .lesson-content h3 {
+            font-size: 1.3rem;
+            margin: 1.5rem 0 0.8rem;
+            color: var(--accent3);
+        }
+        .lesson-content p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+        .lesson-content ul, .lesson-content ol {
+            color: var(--text-secondary);
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .lesson-content li { margin-bottom: 0.4rem; }
+
+        /* ===== CODE BLOCKS ===== */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        .code-block .lang-label {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.8rem;
+            font-size: 0.7rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+        .code-block pre {
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: #d4d4e8;
+            line-height: 1.7;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #c792ea; }
+        .code-block .string { color: #c3e88d; }
+        .code-block .comment { color: #546e7a; font-style: italic; }
+        .code-block .function { color: #82aaff; }
+        .code-block .number { color: #f78c6c; }
+        .code-block .builtin { color: #ffcb6b; }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 4.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.2rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: var(--transition);
+        }
+        .copy-btn:hover {
+            background: var(--accent);
+            color: #000;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .tabs button {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.6rem 1.5rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        .tabs button:hover,
+        .tabs button.active-tab {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        /* ===== QUIZ ===== */
+        .quiz-question {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .quiz-question .q-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+        .quiz-question .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .quiz-question .options label {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1.2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .quiz-question .options label:hover {
+            border-color: var(--accent);
+        }
+        .quiz-question .options input[type="radio"] {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+        }
+        .quiz-question .options label.correct {
+            border-color: var(--accent3);
+            background: rgba(16,185,129,0.1);
+        }
+        .quiz-question .options label.incorrect {
+            border-color: var(--accent5);
+            background: rgba(239,68,68,0.1);
+        }
+        .quiz-result {
+            text-align: center;
+            padding: 2rem;
+        }
+        .quiz-result .score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .quiz-result button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .quiz-result button:hover {
+            box-shadow: 0 0 30px rgba(0,212,255,0.4);
+            transform: scale(1.02);
+        }
+
+        /* ===== GAME MODE ===== */
+        .game-area {
+            text-align: center;
+        }
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+        .game-stats .stat {
+            text-align: center;
+        }
+        .game-stats .stat .value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .game-stats .stat .label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .game-question {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        .game-question .code-display {
+            background: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: var(--radius-sm);
+            font-family: 'Cascadia Code', monospace;
+            font-size: 1.1rem;
+            text-align: left;
+            margin: 1rem 0;
+            color: #d4d4e8;
+            line-height: 1.8;
+        }
+        .game-question .game-input-area {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .game-question .game-input-area input {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.8rem 1.2rem;
+            border-radius: var(--radius-sm);
+            font-family: 'Cascadia Code', monospace;
+            font-size: 1rem;
+            min-width: 250px;
+            transition: var(--transition);
+        }
+        .game-question .game-input-area input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0,212,255,0.2);
+        }
+        .game-question .game-input-area button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .game-question .game-input-area button:hover {
+            box-shadow: 0 0 25px rgba(0,212,255,0.4);
+            transform: scale(1.03);
+        }
+        .game-feedback {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            min-height: 2rem;
+        }
+        .game-feedback.correct { color: var(--accent3); }
+        .game-feedback.incorrect { color: var(--accent5); }
+
+        .game-levels {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .game-levels button {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.4rem 1rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+        .game-levels button.active-lvl {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+        .game-levels button:hover:not(.active-lvl) {
+            border-color: var(--accent);
+        }
+
+        /* ===== PRACTICE MODE ===== */
+        .practice-editor {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .practice-editor textarea {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            color: #d4d4e8;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.9rem;
+            padding: 1.5rem;
+            border-radius: var(--radius-sm);
+            min-height: 300px;
+            resize: vertical;
+            transition: var(--transition);
+            line-height: 1.7;
+            tab-size: 4;
+        }
+        .practice-editor textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0,212,255,0.1);
+        }
+        .practice-output {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            min-height: 300px;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            color: #d4d4e8;
+            overflow-y: auto;
+            line-height: 1.7;
+        }
+        .practice-output .error {
+            color: var(--accent5);
+        }
+        .practice-output .success {
+            color: var(--accent3);
+        }
+        .practice-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .practice-controls button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .practice-controls button:hover {
+            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+            transform: scale(1.02);
+        }
+        .practice-controls button.secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        .practice-controls button.secondary:hover {
+            border-color: var(--accent);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .navbar { padding: 0 1rem; flex-direction: column; height: auto; padding: 1rem; gap: 0.8rem; }
+            .nav-links { justify-content: center; }
+            .nav-links button { font-size: 0.75rem; padding: 0.4rem 0.8rem; }
+            .main-container { padding: 1rem; }
+            .section-header h1 { font-size: 2rem; }
+            .mode-grid { grid-template-columns: 1fr; }
+            .content-area { padding: 1.5rem; }
+            .lesson-nav { flex-direction: column; align-items: stretch; }
+            .practice-editor { grid-template-columns: 1fr; }
+            .game-stats { gap: 1.5rem; }
+            .game-stats .stat .value { font-size: 1.8rem; }
+            .quiz-question { padding: 1.2rem; }
+            .splash-logo { font-size: 3rem; }
+        }
+
+        /* ===== GLOW EFFECTS ===== */
+        .glow-text {
+            text-shadow: 0 0 40px rgba(0,212,255,0.3);
+        }
+        .glow-border {
+            box-shadow: 0 0 30px rgba(0,212,255,0.1);
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 9999;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ===== TOC ===== */
+        .toc-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 0.8rem;
+            list-style: none;
+            padding: 0;
+        }
+        .toc-list li {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .toc-list li:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+        .toc-list li .toc-num {
+            background: var(--accent);
+            color: #000;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .toc-list li .toc-title {
+            font-weight: 500;
+        }
+        .toc-list li .toc-diff {
+            font-size: 0.75rem;
+            margin-left: auto;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            background: var(--accent2);
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .toc-list li .toc-diff.beginner { background: var(--accent3); }
+        .toc-list li .toc-diff.intermediate { background: var(--accent4); }
+        .toc-list li .toc-diff.advanced { background: var(--accent5); }
+    </style>
+</head>
+<body>
+
+    <!-- ===== SPLASH SCREEN ===== -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-logo">Code Nest</div>
+        <div class="splash-subtitle">Learn • Code • Grow</div>
+        <div class="splash-code" id="splashCode"></div>
+        <div class="splash-loader"></div>
+        <div class="splash-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="logo">🐍 Code <span>Nest</span></div>
+        <div class="nav-links">
+            <button class="active" data-mode="home">🏠 होम</button>
+            <button data-mode="lessons">📚 पाठ्यक्रम</button>
+            <button data-mode="practice">💻 प्रैक्टिस</button>
+            <button data-mode="quiz">🧠 क्विज़</button>
+            <button data-mode="game">🎮 गेम मोड</button>
+            <button data-mode="playground">⚡ कोड प्लेग्राउंड</button>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main-container">
+
+        <!-- ===== HOME SECTION ===== -->
+        <div id="home-section" class="content-area active">
+            <div class="section-header">
+                <h1>🐍 Code Nest</h1>
+                <p>Python सीखें — Basic से Advanced तक, 5 अलग-अलग मोड में</p>
+            </div>
+
+            <div class="mode-grid">
+                <div class="mode-card" onclick="switchMode('lessons')">
+                    <div class="icon">📚</div>
+                    <h3>पाठ्यक्रम मोड</h3>
+                    <p>स्ट्रक्चर्ड लेसन — बेसिक, इंटरमीडिएट, एडवांस्ड। हर टॉपिक को डिटेल में समझें।</p>
+                    <span class="badge">45+ Lessons</span>
+                </div>
+                <div class="mode-card" onclick="switchMode('practice')">
+                    <div class="icon">💻</div>
+                    <h3>प्रैक्टिस मोड</h3>
+                    <p>कोड लिखें, चलाएं और रिजल्ट देखें। असली प्रोग्रामिंग एक्सपीरियंस।</p>
+                    <span class="badge">Hands-on</span>
+                </div>
+                <div class="mode-card" onclick="switchMode('quiz')">
+                    <div class="icon">🧠</div>
+                    <h3>क्विज़ मोड</h3>
+                    <p>MCQs के ज़रिए अपनी नॉलेज टेस्ट करें। लेवल के हिसाब से सवाल।</p>
+                    <span class="badge">100+ Questions</span>
+                </div>
+                <div class="mode-card" onclick="switchMode('game')">
+                    <div class="icon">🎮</div>
+                    <h3>गेम मोड</h3>
+                    <p>गेम खेलते-खेलते Python सीखें। कोड पूरा करें, पॉइंट्स कमाएं, लेवल अप करें।</p>
+                    <span class="badge">🎯 Fun Way</span>
+                </div>
+                <div class="mode-card" onclick="switchMode('playground')">
+                    <div class="icon">⚡</div>
+                    <h3>कोड प्लेग्राउंड</h3>
+                    <p>फ्री-फॉर्म कोडिंग। अपना खुद का कोड लिखें और एक्सपेरिमेंट करें।</p>
+                    <span class="badge">Free Style</span>
+                </div>
+            </div>
+
+            <div style="text-align:center;margin-top:2rem;padding:2rem;background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);">
+                <h3 style="color:var(--accent);margin-bottom:0.5rem;">🚀 आज ही शुरू करें</h3>
+                <p style="color:var(--text-secondary);">ऊपर दिए गए किसी भी मोड पर क्लिक करें और Python सीखना शुरू करें। कोई sign-up नहीं, कोई cost नहीं।</p>
+            </div>
+        </div>
+
+        <!-- ===== LESSONS SECTION ===== -->
+        <div id="lessons-section" class="content-area">
+            <div class="section-header">
+                <h1>📚 पाठ्यक्रम</h1>
+                <p>Python की पूरी जर्नी — शून्य से हीरो तक</p>
+            </div>
+            <div id="lesson-container">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- ===== PRACTICE SECTION ===== -->
+        <div id="practice-section" class="content-area">
+            <div class="section-header">
+                <h1>💻 प्रैक्टिस मोड</h1>
+                <p>कोड लिखें, रन करें और सीखें</p>
+            </div>
+            <div class="tabs" id="practice-tabs">
+                <button class="active-tab" data-practice="output">📤 आउटपुट प्रैक्टिस</button>
+                <button data-practice="variables">🔢 वेरिएबल्स</button>
+                <button data-practice="loops">🔄 लूप्स</button>
+                <button data-practice="functions">⚙️ फंक्शन्स</button>
+                <button data-practice="lists">📋 लिस्ट्स</button>
+            </div>
+            <div id="practice-container">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- ===== QUIZ SECTION ===== -->
+        <div id="quiz-section" class="content-area">
+            <div class="section-header">
+                <h1>🧠 क्विज़ मोड</h1>
+                <p>MCQs से अपनी Python नॉलेज टेस्ट करें</p>
+            </div>
+            <div class="tabs" id="quiz-tabs">
+                <button class="active-tab" data-quiz="beginner">🌱 बेसिक</button>
+                <button data-quiz="intermediate">🔥 इंटरमीडिएट</button>
+                <button data-quiz="advanced">🚀 एडवांस्ड</button>
+            </div>
+            <div id="quiz-container">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- ===== GAME SECTION ===== -->
+        <div id="game-section" class="content-area">
+            <div class="section-header">
+                <h1>🎮 गेम मोड</h1>
+                <p>खेल-खेल में Python सीखें — कोड पूरा करें, स्कोर बढ़ाएं!</p>
+            </div>
+            <div class="game-area">
+                <div class="game-stats">
+                    <div class="stat">
+                        <div class="value" id="game-score">0</div>
+                        <div class="label">🎯 Score</div>
+                    </div>
+                    <div class="stat">
+                        <div class="value" id="game-level-display">1</div>
+                        <div class="label">📊 Level</div>
+                    </div>
+                    <div class="stat">
+                        <div class="value" id="game-streak">0</div>
+                        <div class="label">🔥 Streak</div>
+                    </div>
+                    <div class="stat">
+                        <div class="value" id="game-timer">30</div>
+                        <div class="label">⏱️ Timer</div>
+                    </div>
+                </div>
+                <div class="game-levels">
+                    <button class="active-lvl" data-game-lvl="basic">🌱 Basic</button>
+                    <button data-game-lvl="intermediate">🔥 Medium</button>
+                    <button data-game-lvl="advanced">🚀 Advanced</button>
+                </div>
+                <div id="game-container">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PLAYGROUND SECTION ===== -->
+        <div id="playground-section" class="content-area">
+            <div class="section-header">
+                <h1>⚡ कोड प्लेग्राउंड</h1>
+                <p>अपना खुद का Python कोड लिखें और तुरंत रिजल्ट देखें</p>
+            </div>
+            <div class="practice-editor">
+                <textarea id="playground-code" placeholder="# अपना Python कोड यहाँ लिखें...&#10;print('Hello, Code Nest!')"></textarea>
+                <div class="practice-output" id="playground-output">▶️ रन करने पर आउटपुट यहाँ दिखेगा...</div>
+            </div>
+            <div class="practice-controls">
+                <button onclick="runPlayground()">▶️ रन करें</button>
+                <button class="secondary" onclick="clearPlayground()">🗑️ क्लियर करें</button>
+                <button class="secondary" onclick="loadPlaygroundExample()">📝 उदाहरण लोड करें</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================================
+        //  SPLASH SCREEN — टाइपिंग एनिमेशन के साथ
+        // ============================================================
+        (function() {
+            const codeToType = "print('Hello, Code Nest!')";
+            let charIndex = 0;
+            const codeEl = document.getElementById('splashCode');
+            if (codeEl) {
+                const typeInterval = setInterval(() => {
+                    if (charIndex < codeToType.length) {
+                        codeEl.textContent += codeToType[charIndex];
+                        charIndex++;
+                    } else {
+                        clearInterval(typeInterval);
+                    }
+                }, 80);
+            }
+
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const splash = document.getElementById('splashScreen');
+                    if (splash) {
+                        splash.classList.add('hidden');
+                        setTimeout(() => {
+                            splash.style.display = 'none';
+                        }, 800);
+                    }
+                }, 4000);
+            });
+        })();
+
+        // ============================================================
+        //  DATA
+        // ============================================================
+
+        const LESSONS = [
+            // ---- BASIC ----
+            { id: 0, title: "Python क्या है?", level: "beginner", diff: "बेसिक", content: `
+                <h2>🐍 Python क्या है?</h2>
+                <p><strong>Python</strong> एक high-level, interpreted programming language है जिसे 1991 में Guido van Rossum ने बनाया था।</p>
+                <h3>Python की खासियतें:</h3>
+                <ul>
+                    <li><strong>Easy to Read:</strong> Python की syntax इतनी simple है कि ये almost English जैसी लगती है।</li>
+                    <li><strong>Interpreted:</strong> Python code line-by-line चलता है, इसलिए debugging आसान है।</li>
+                    <li><strong>Dynamically Typed:</strong> Variables का type declare करने की ज़रूरत नहीं — Python खुद समझ लेता है।</li>
+                    <li><strong>Large Community:</strong> लाखों developers, thousands of libraries.</li>
+                </ul>
+                <h3>पहला Python Program:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre><span class="keyword">print</span>(<span class="string">"Hello, World!"</span>)</pre></div>
+                <p>ये सबसे basic program है। <code>print()</code> function किसी भी चीज़ को screen पर दिखाता है।</p>
+                <h3>कहाँ use होता है Python?</h3>
+                <ul>
+                    <li>Web Development (Django, Flask)</li>
+                    <li>Data Science & ML (NumPy, Pandas, TensorFlow)</li>
+                    <li>Automation & Scripting</li>
+                    <li>Cybersecurity & Ethical Hacking</li>
+                    <li>Game Development (Pygame)</li>
+                </ul>
+            `},
+            { id: 1, title: "Variables & Data Types", level: "beginner", diff: "बेसिक", content: `
+                <h2>🔢 Variables और Data Types</h2>
+                <p><strong>Variable</strong> एक container है जिसमें data store करते हैं। Python में variable बनाने के लिए किसी keyword की ज़रूरत नहीं।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Variable assignment</span>
+name = <span class="string">"Rahul"</span>      <span class="comment"># String</span>
+age = <span class="number">25</span>            <span class="comment"># Integer</span>
+height = <span class="number">5.9</span>        <span class="comment"># Float</span>
+is_student = <span class="builtin">True</span>  <span class="comment"># Boolean</span>
+
+<span class="keyword">print</span>(name, age, height, is_student)</pre></div>
+                <h3>Main Data Types:</h3>
+                <ul>
+                    <li><code>int</code> — पूर्णांक (1, 100, -5)</li>
+                    <li><code>float</code> — दशमलव संख्या (3.14, 0.5)</li>
+                    <li><code>str</code> — स्ट्रिंग/टेक्स्ट ("Hello")</li>
+                    <li><code>bool</code> — True/False</li>
+                    <li><code>list</code> — सूची ([1, 2, 3])</li>
+                    <li><code>dict</code> — शब्दकोश ({"name": "Rahul"})</li>
+                </ul>
+                <h3>Type Checking:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">print</span>(<span class="builtin">type</span>(name))     <span class="comment"># <class 'str'></span>
+<span class="keyword">print</span>(<span class="builtin">type</span>(age))      <span class="comment"># <class 'int'></span></pre></div>
+                <p>Python <strong>dynamically typed</strong> है — आप बाद में variable का type change कर सकते हैं।</p>
+            `},
+            { id: 2, title: "Strings & String Methods", level: "beginner", diff: "बेसिक", content: `
+                <h2>📝 Strings और उनके Methods</h2>
+                <p>String characters का sequence है। Python में strings को single या double quotes में लिखा जाता है।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+text = <span class="string">"Python Programming"</span>
+
+<span class="comment"># String methods</span>
+<span class="keyword">print</span>(text.upper())          <span class="comment"># PYTHON PROGRAMMING</span>
+<span class="keyword">print</span>(text.lower())          <span class="comment"># python programming</span>
+<span class="keyword">print</span>(len(text))             <span class="comment"># 18</span>
+<span class="keyword">print</span>(text.replace(<span class="string">"Python"</span>, <span class="string">"Java"</span>))  <span class="comment"># Java Programming</span>
+<span class="keyword">print</span>(text.split())          <span class="comment"># ['Python', 'Programming']</span>
+<span class="keyword">print</span>(text.startswith(<span class="string">"Py"</span>))  <span class="comment"># True</span></pre></div>
+                <h3>String Formatting:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+name = <span class="string">"Rahul"</span>
+age = <span class="number">25</span>
+
+<span class="comment"># f-strings (Python 3.6+)</span>
+<span class="keyword">print</span>(f<span class="string">"My name is {name} and I'm {age} years old."</span>)
+
+<span class="comment"># .format() method</span>
+<span class="keyword">print</span>(<span class="string">"My name is {} and I'm {} years old."</span>.format(name, age))</pre></div>
+                <h3>String Indexing & Slicing:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+s = <span class="string">"Python"</span>
+<span class="keyword">print</span>(s[<span class="number">0</span>])     <span class="comment"># P (first character)</span>
+<span class="keyword">print</span>(s[-<span class="number">1</span>])    <span class="comment"># n (last character)</span>
+<span class="keyword">print</span>(s[<span class="number">0</span>:<span class="number">3</span>])   <span class="comment"># Pyt (slicing 0 to 2)</span>
+<span class="keyword">print</span>(s[::<span class="number">2</span>])    <span class="comment"># Pto (step slicing)</span></pre></div>
+            `},
+            { id: 3, title: "Lists & Tuples", level: "beginner", diff: "बेसिक", content: `
+                <h2>📋 Lists और Tuples</h2>
+                <p><strong>List</strong> एक ordered, mutable collection है। <strong>Tuple</strong> भी ordered है लेकिन immutable (change नहीं कर सकते)।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># List — mutable</span>
+fruits = [<span class="string">"apple"</span>, <span class="string">"banana"</span>, <span class="string">"cherry"</span>]
+fruits.append(<span class="string">"orange"</span>)     <span class="comment"># Add item</span>
+fruits.remove(<span class="string">"banana"</span>)    <span class="comment"># Remove item</span>
+fruits[<span class="number">0</span>] = <span class="string">"avocado"</span>        <span class="comment"># Change item</span>
+<span class="keyword">print</span>(fruits)  <span class="comment"># ['avocado', 'cherry', 'orange']</span>
+
+<span class="comment"># Tuple — immutable</span>
+colors = (<span class="string">"red"</span>, <span class="string">"green"</span>, <span class="string">"blue"</span>)
+<span class="comment"># colors[0] = "yellow"  ❌ Error!</span>
+<span class="keyword">print</span>(colors[<span class="number">0</span>])  <span class="comment"># red</span></pre></div>
+                <h3>List Methods:</h3>
+                <ul>
+                    <li><code>append(item)</code> — अंत में जोड़ें</li>
+                    <li><code>insert(index, item)</code> — खास जगह पर जोड़ें</li>
+                    <li><code>pop(index)</code> — हटाएं और return करें</li>
+                    <li><code>sort()</code> — सॉर्ट करें</li>
+                    <li><code>reverse()</code> — उल्टा करें</li>
+                    <li><code>index(item)</code> — index पाएं</li>
+                </ul>
+                <h3>List Comprehension (Advanced):</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+squares = [x**<span class="number">2</span> <span class="keyword">for</span> x <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">10</span>)]
+<span class="keyword">print</span>(squares)  <span class="comment"># [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</span>
+
+evens = [x <span class="keyword">for</span> x <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">20</span>) <span class="keyword">if</span> x % <span class="number">2</span> == <span class="number">0</span>]
+<span class="keyword">print</span>(evens)   <span class="comment"># [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]</span></pre></div>
+            `},
+            { id: 4, title: "Dictionaries & Sets", level: "beginner", diff: "बेसिक", content: `
+                <h2>📖 Dictionaries और Sets</h2>
+                <p><strong>Dictionary</strong> key-value pairs store करता है। <strong>Set</strong> unique elements का unordered collection है।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Dictionary</span>
+student = {
+    <span class="string">"name"</span>: <span class="string">"Priya"</span>,
+    <span class="string">"age"</span>: <span class="number">22</span>,
+    <span class="string">"course"</span>: <span class="string">"BCA"</span>,
+    <span class="string">"marks"</span>: [<span class="number">85</span>, <span class="number">90</span>, <span class="number">88</span>]
+}
+<span class="keyword">print</span>(student[<span class="string">"name"</span>])       <span class="comment"># Priya</span>
+student[<span class="string">"city"</span>] = <span class="string">"Delhi"</span>    <span class="comment"># Add new key</span>
+
+<span class="comment"># Set</span>
+unique_nums = {<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">2</span>, <span class="number">1</span>}
+<span class="keyword">print</span>(unique_nums)  <span class="comment"># {1, 2, 3} — duplicates auto-removed!</span>
+
+<span class="comment"># Set operations</span>
+a = {<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>}
+b = {<span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>}
+<span class="keyword">print</span>(a | b)  <span class="comment"># Union: {1,2,3,4,5,6}</span>
+<span class="keyword">print</span>(a & b)  <span class="comment"># Intersection: {3,4}</span>
+<span class="keyword">print</span>(a - b)  <span class="comment"># Difference: {1,2}</span></pre></div>
+            `},
+            { id: 5, title: "Operators", level: "beginner", diff: "बेसिक", content: `
+                <h2>🔧 Operators — ऑपरेटर्स</h2>
+                <p>Operators symbols होते हैं जो specific operations perform करते हैं।</p>
+                <h3>Arithmetic Operators:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+a, b = <span class="number">10</span>, <span class="number">3</span>
+<span class="keyword">print</span>(a + b)   <span class="comment"># 13  (Addition)</span>
+<span class="keyword">print</span>(a - b)   <span class="comment"># 7   (Subtraction)</span>
+<span class="keyword">print</span>(a * b)   <span class="comment"># 30  (Multiplication)</span>
+<span class="keyword">print</span>(a / b)   <span class="comment"># 3.33 (Division - float)</span>
+<span class="keyword">print</span>(a // b)  <span class="comment"># 3   (Floor Division)</span>
+<span class="keyword">print</span>(a % b)   <span class="comment"># 1   (Modulus - remainder)</span>
+<span class="keyword">print</span>(a ** b)  <span class="comment"># 1000 (Exponent)</span></pre></div>
+                <h3>Comparison Operators:</h3>
+                <p><code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code> — ये True/False return करते हैं।</p>
+                <h3>Logical Operators:</h3>
+                <p><code>and</code>, <code>or</code>, <code>not</code> — conditions को combine करने के लिए।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+age = <span class="number">20</span>
+has_id = <span class="builtin">True</span>
+<span class="keyword">if</span> age >= <span class="number">18</span> <span class="keyword">and</span> has_id:
+    <span class="keyword">print</span>(<span class="string">"You can enter"</span>)</pre></div>
+                <h3>Membership Operators:</h3>
+                <p><code>in</code>, <code>not in</code> — check if value exists in sequence.</p>
+            `},
+            { id: 6, title: "Conditional Statements", level: "beginner", diff: "बेसिक", content: `
+                <h2>🔀 Conditional Statements (if-elif-else)</h2>
+                <p>Conditions आपको decision लेने की क्षमता देती हैं — code को अलग-अलग situations में अलग तरह से behave कराना।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+marks = <span class="number">85</span>
+
+<span class="keyword">if</span> marks >= <span class="number">90</span>:
+    grade = <span class="string">"A+"</span>
+<span class="keyword">elif</span> marks >= <span class="number">80</span>:
+    grade = <span class="string">"A"</span>
+<span class="keyword">elif</span> marks >= <span class="number">70</span>:
+    grade = <span class="string">"B"</span>
+<span class="keyword">elif</span> marks >= <span class="number">60</span>:
+    grade = <span class="string">"C"</span>
+<span class="keyword">else</span>:
+    grade = <span class="string">"D"</span>
+
+<span class="keyword">print</span>(f<span class="string">"Your grade is {grade}"</span>)  <span class="comment"># Your grade is A</span></pre></div>
+                <h3>Nested Conditions:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+num = <span class="number">0</span>
+<span class="keyword">if</span> num >= <span class="number">0</span>:
+    <span class="keyword">if</span> num == <span class="number">0</span>:
+        <span class="keyword">print</span>(<span class="string">"Zero"</span>)
+    <span class="keyword">else</span>:
+        <span class="keyword">print</span>(<span class="string">"Positive"</span>)
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Negative"</span>)</pre></div>
+                <h3>Ternary Operator (Short-hand if-else):</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+age = <span class="number">20</span>
+status = <span class="string">"Adult"</span> <span class="keyword">if</span> age >= <span class="number">18</span> <span class="keyword">else</span> <span class="string">"Minor"</span>
+<span class="keyword">print</span>(status)  <span class="comment"># Adult</span></pre></div>
+            `},
+            // ---- INTERMEDIATE ----
+            { id: 7, title: "Loops (For & While)", level: "intermediate", diff: "इंटरमीडिएट", content: `
+                <h2>🔄 Loops — बार-बार code चलाना</h2>
+                <p>Loops से आप code को multiple times run कर सकते हैं। Python में 2 types: <code>for</code> और <code>while</code>।</p>
+                <h3>For Loop:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Iterate over a list</span>
+fruits = [<span class="string">"apple"</span>, <span class="string">"banana"</span>, <span class="string">"cherry"</span>]
+<span class="keyword">for</span> fruit <span class="keyword">in</span> fruits:
+    <span class="keyword">print</span>(fruit)
+
+<span class="comment"># Using range()</span>
+<span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">5</span>):       <span class="comment"># 0,1,2,3,4</span>
+    <span class="keyword">print</span>(i)
+
+<span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">2</span>, <span class="number">10</span>, <span class="number">2</span>):  <span class="comment"># 2,4,6,8</span>
+    <span class="keyword">print</span>(i)</pre></div>
+                <h3>While Loop:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+count = <span class="number">0</span>
+<span class="keyword">while</span> count < <span class="number">5</span>:
+    <span class="keyword">print</span>(count)
+    count += <span class="number">1</span>   <span class="comment"># Important: update variable!</span></pre></div>
+                <h3>Loop Control:</h3>
+                <ul>
+                    <li><code>break</code> — loop को तुरंत रोकें</li>
+                    <li><code>continue</code> — current iteration छोड़ें, next पर जाएं</li>
+                    <li><code>else</code> — loop naturally end होने पर run होता है</li>
+                </ul>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">10</span>):
+    <span class="keyword">if</span> i == <span class="number">3</span>:
+        <span class="keyword">continue</span>  <span class="comment"># Skip 3</span>
+    <span class="keyword">if</span> i == <span class="number">7</span>:
+        <span class="keyword">break</span>     <span class="comment"># Stop at 7</span>
+    <span class="keyword">print</span>(i)  <span class="comment"># 0,1,2,4,5,6</span></pre></div>
+            `},
+            { id: 8, title: "Functions & Scope", level: "intermediate", diff: "इंटरमीडिएट", content: `
+                <h2>⚙️ Functions — Code को organize करें</h2>
+                <p>Function code का reusable block है। <code>def</code> keyword से define करते हैं।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">def</span> <span class="function">greet</span>(name):
+    <span class="string">"""ये function user को greet करता है"""</span>
+    <span class="keyword">return</span> f<span class="string">"Hello, {name}! Welcome to Python."</span>
+
+message = <span class="function">greet</span>(<span class="string">"Rahul"</span>)
+<span class="keyword">print</span>(message)  <span class="comment"># Hello, Rahul! Welcome to Python.</span></pre></div>
+                <h3>Parameters & Arguments:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Default parameters</span>
+<span class="keyword">def</span> <span class="function">power</span>(base, exp=<span class="number">2</span>):
+    <span class="keyword">return</span> base ** exp
+
+<span class="keyword">print</span>(<span class="function">power</span>(<span class="number">3</span>))     <span class="comment"># 9 (3^2)</span>
+<span class="keyword">print</span>(<span class="function">power</span>(<span class="number">3</span>, <span class="number">3</span>))  <span class="comment"># 27 (3^3)</span>
+
+<span class="comment"># *args (variable positional arguments)</span>
+<span class="keyword">def</span> <span class="function">sum_all</span>(*args):
+    <span class="keyword">return</span> <span class="builtin">sum</span>(args)
+
+<span class="keyword">print</span>(<span class="function">sum_all</span>(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">
+    `},
+            { id: 9, title: "Lambda & Map/Filter/Reduce", level: "intermediate", diff: "इंटरमीडिएट", content: `
+                <h2>λ Lambda Functions & Higher-Order Functions</h2>
+                <p><strong>Lambda</strong> एक anonymous (नाम रहित) function है। इसे एक line में define करते हैं।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Lambda syntax: lambda arguments: expression</span>
+square = <span class="keyword">lambda</span> x: x ** <span class="number">2</span>
+<span class="keyword">print</span>(square(<span class="number">5</span>))  <span class="comment"># 25</span>
+
+<span class="comment"># Multiple arguments</span>
+add = <span class="keyword">lambda</span> a, b: a + b
+<span class="keyword">print</span>(add(<span class="number">3</span>, <span class="number">7</span>))  <span class="comment"># 10</span></pre></div>
+                <h3>Map, Filter, Reduce:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+numbers = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>]
+
+<span class="comment"># map — apply function to each element</span>
+squared = <span class="builtin">list</span>(<span class="builtin">map</span>(<span class="keyword">lambda</span> x: x**<span class="number">2</span>, numbers))
+<span class="keyword">print</span>(squared)  <span class="comment"># [1, 4, 9, 16, 25, 36]</span>
+
+<span class="comment"># filter — keep elements where condition is True</span>
+evens = <span class="builtin">list</span>(<span class="builtin">filter</span>(<span class="keyword">lambda</span> x: x % <span class="number">2</span> == <span class="number">0</span>, numbers))
+<span class="keyword">print</span>(evens)    <span class="comment"># [2, 4, 6]</span>
+
+<span class="comment"># reduce — accumulate result (import required)</span>
+<span class="keyword">from</span> functools <span class="keyword">import</span> <span class="builtin">reduce</span>
+total = <span class="builtin">reduce</span>(<span class="keyword">lambda</span> a, b: a + b, numbers)
+<span class="keyword">print</span>(total)   <span class="comment"># 21</span></pre></div>
+            `},
+            { id: 10, title: "File Handling", level: "intermediate", diff: "इंटरमीडिएट", content: `
+                <h2>📁 File Handling — फ़ाइलों के साथ काम करना</h2>
+                <p>Python से files पढ़ना, लिखना, और manage करना बहुत easy है।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Writing to a file</span>
+<span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"sample.txt"</span>, <span class="string">"w"</span>) <span class="keyword">as</span> f:
+    f.write(<span class="string">"Hello, Code Nest!\\n"</span>)
+    f.write(<span class="string">"ये Python file handling है।\\n"</span>)
+
+<span class="comment"># Reading from a file</span>
+<span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"sample.txt"</span>, <span class="string">"r"</span>) <span class="keyword">as</span> f:
+    content = f.read()
+    <span class="keyword">print</span>(content)
+
+<span class="comment"># File modes</span>
+<span class="comment"># "r" - read (default)</span>
+<span class="comment"># "w" - write (overwrites)</span>
+<span class="comment"># "a" - append</span>
+<span class="comment"># "r+" - read & write</span></pre></div>
+                <h3>Using try-except with files:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">try</span>:
+    <span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"unknown.txt"</span>, <span class="string">"r"</span>) <span class="keyword">as</span> f:
+        data = f.read()
+<span class="keyword">except</span> FileNotFoundError:
+    <span class="keyword">print</span>(<span class="string">"File nahi mili!"</span>)
+<span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+    <span class="keyword">print</span>(f<span class="string">"Error: {e}"</span>)</pre></div>
+            `},
+            { id: 11, title: "Exception Handling", level: "intermediate", diff: "इंटरमीडिएट", content: `
+                <h2>⚠️ Exception Handling — Errors को हैंडल करना</h2>
+                <p>Exceptions runtime errors होते हैं। <code>try-except</code> से इन्हें gracefully handle कर सकते हैं।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">try</span>:
+    num = <span class="builtin">int</span>(<span class="builtin">input</span>(<span class="string">"एक नंबर दें: "</span>))
+    result = <span class="number">100</span> / num
+    <span class="keyword">print</span>(f<span class="string">"Result: {result}"</span>)
+<span class="keyword">except</span> ValueError:
+    <span class="keyword">print</span>(<span class="string">"कृपया valid number दें!"</span>)
+<span class="keyword">except</span> ZeroDivisionError:
+    <span class="keyword">print</span>(<span class="string">"Zero से divide नहीं कर सकते!"</span>)
+<span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+    <span class="keyword">print</span>(f<span class="string">"कोई error आया: {e}"</span>)
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"कोई error नहीं आया!"</span>)
+<span class="keyword">finally</span>:
+    <span class="keyword">print</span>(<span class="string">"ये हमेशा run होगा।"</span>)</pre></div>
+                <h3>Custom Exceptions:</h3>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">class</span> <span class="function">AgeError</span>(Exception):
+    <span class="keyword">pass</span>
+
+<span class="keyword">def</span> <span class="function">check_age</span>(age):
+    <span class="keyword">if</span> age < <span class="number">0</span>:
+        <span class="keyword">raise</span> <span class="function">AgeError</span>(<span class="string">"Age negative nahi ho sakti!"</span>)
+    <span class="keyword">elif</span> age > <span class="number">150</span>:
+        <span class="keyword">raise</span> <span class="function">AgeError</span>(<span class="string">"Itni age possible nahi!"</span>)
+    <span class="keyword">return</span> <span class="string">"Valid age"</span></pre></div>
+            `},
+            { id: 12, title: "Modules & Packages", level: "intermediate", diff: "इंटरमीडिएट", content: `
+                <h2>📦 Modules & Packages</h2>
+                <p><strong>Module</strong> एक .py file है। <strong>Package</strong> modules का collection है (एक folder)।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Importing modules</span>
+<span class="keyword">import</span> math
+<span class="keyword">print</span>(math.sqrt(<span class="number">16</span>))       <span class="comment"># 4.0</span>
+<span class="keyword">print</span>(math.pi)             <span class="comment"># 3.14159...</span>
+
+<span class="keyword">from</span> random <span class="keyword">import</span> randint, choice
+<span class="keyword">print</span>(<span class="function">randint</span>(<span class="number">1</span>, <span class="number">10</span>))     <span class="comment"># Random 1-10</span>
+<span class="keyword">print</span>(<span class="function">choice</span>([<span class="string">"a"</span>, <span class="string">"b"</span>, <span class="string">"c"</span>]))
+
+<span class="keyword">import</span> datetime <span class="keyword">as</span> dt
+<span class="keyword">print</span>(dt.datetime.now())   <span class="comment"># Current date & time</span></pre></div>
+            `},
+            { id: 13, title: "List Comprehensions Deep Dive", level: "intermediate", diff: "इंटरमीडिएट", content: `
+                <h2>🔬 List Comprehensions — Deep Dive</h2>
+                <p>List comprehension एक concise तरीका है lists बनाने का।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="comment"># Basic syntax: [expression for item in iterable if condition]</span>
+
+<span class="comment"># Nested loops</span>
+matrix = [[i*j <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, <span class="number">4</span>)] <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, <span class="number">4</span>)]
+<span class="comment"># [[1, 2, 3], [2, 4, 6], [3, 6, 9]]</span>
+
+<span class="comment"># if-else in comprehension</span>
+result = [<span class="string">"Even"</span> <span class="keyword">if</span> x % <span class="number">2</span> == <span class="number">0</span> <span class="keyword">else</span> <span class="string">"Odd"</span> <span class="keyword">for</span> x <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">10</span>)]
+
+<span class="comment"># Dictionary comprehension</span>
+squares = {x: x**<span class="number">2</span> <span class="keyword">for</span> x <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">5</span>)}
+<span class="comment"># {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</span>
+
+<span class="comment"># Set comprehension</span>
+unique_lens = {<span class="builtin">len</span>(word) <span class="keyword">for</span> word <span class="keyword">in</span> [<span class="string">"hi"</span>, <span class="string">"hello"</span>, <span class="string">"hey"</span>, <span class="string">"hi"</span>]}
+<span class="comment"># {2, 3, 5}</span></pre></div>
+            `},
+            // ---- ADVANCED ----
+            { id: 14, title: "OOP — Classes & Objects", level: "advanced", diff: "एडवांस्ड", content: `
+                <h2>🏗️ Object-Oriented Programming</h2>
+                <p><strong>OOP</strong> एक programming paradigm है जो objects और classes पर based है।</p>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">class</span> <span class="function">Student</span>:
+    school = <span class="string">"Code Nest Academy"</span>
+    
+    <span class="keyword">def</span> <span class="function">__init__</span>(self, name, age, grade):
+        self.name = name
+        self.age = age
+        self.grade = grade
+        self.marks = []
+    
+    <span class="keyword">def</span> <span class="function">add_marks</span>(self, marks):
+        self.marks.extend(marks)
+    
+    <span class="keyword">def</span> <span class="function">average</span>(self):
+        <span class="keyword">return</span> <span class="builtin">sum</span>(self.marks) / <span class="builtin">len</span>(self.marks) <span class="keyword">if</span> self.marks <span class="keyword">else</span> <span class="number">0</span>
+    
+    <span class="keyword">def</span> <span class="function">__str__</span>(self):
+        <span class="keyword">return</span> f<span class="string">"Student: {self.name}, Grade: {self.grade}"</span>
+
+s1 = <span class="function">Student</span>(<span class="string">"Priya"</span>, <span class="number">17</span>, <span class="string">"12th"</span>)
+s1.add_marks([<span class="number">85</span>, <span class="number">90</span>, <span class="number">88</span>])
+<span class="keyword">print</span>(s1)
+<span class="keyword">print</span>(s1.average())</pre></div>
+            `},
+            { id: 15, title: "Inheritance & Polymorphism", level: "advanced", diff: "एडवांस्ड", content: `
+                <h2>🧬 Inheritance & Polymorphism</h2>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">class</span> <span class="function">Animal</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(self, name):
+        self.name = name
+    <span class="keyword">def</span> <span class="function">speak</span>(self):
+        <span class="keyword">raise</span> NotImplementedError
+
+<span class="keyword">class</span> <span class="function">Dog</span>(Animal):
+    <span class="keyword">def</span> <span class="function">speak</span>(self):
+        <span class="keyword">return</span> f<span class="string">"{self.name} says Woof!"</span>
+
+<span class="keyword">class</span> <span class="function">Cat</span>(Animal):
+    <span class="keyword">def</span> <span class="function">speak</span>(self):
+        <span class="keyword">return</span> f<span class="string">"{self.name} says Meow!"</span>
+
+animals = [<span class="function">Dog</span>(<span class="string">"Sheru"</span>), <span class="function">Cat</span>(<span class="string">"Mittu"</span>)]
+<span class="keyword">for</span> animal <span class="keyword">in</span> animals:
+    <span class="keyword">print</span>(animal.speak())</pre></div>
+            `},
+            { id: 16, title: "Decorators & Generators", level: "advanced", diff: "एडवांस्ड", content: `
+                <h2>🎨 Decorators & Generators</h2>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">def</span> <span class="function">timer</span>(func):
+    <span class="keyword">from</span> time <span class="keyword">import</span> time
+    <span class="keyword">def</span> <span class="function">wrapper</span>(*args, **kwargs):
+        start = <span class="function">time</span>()
+        result = <span class="function">func</span>(*args, **kwargs)
+        <span class="keyword">print</span>(f<span class="string">"Time: {time()-start:.4f}s"</span>)
+        <span class="keyword">return</span> result
+    <span class="keyword">return</span> wrapper
+
+<span class="meta">@timer</span>
+<span class="keyword">def</span> <span class="function">slow_func</span>():
+    <span class="keyword">import</span> time; time.sleep(<span class="number">1</span>)
+    <span class="keyword">return</span> <span class="string">"Done!"</span>
+
+<span class="keyword">def</span> <span class="function">fibonacci</span>(n):
+    a, b = <span class="number">0</span>, <span class="number">1</span>
+    <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        <span class="keyword">yield</span> a
+        a, b = b, a + b</pre></div>
+            `},
+            { id: 17, title: "Working with JSON & APIs", level: "advanced", diff: "एडवांस्ड", content: `
+                <h2>🌐 JSON & APIs</h2>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">import</span> json
+
+data = {<span class="string">"name"</span>: <span class="string">"Rahul"</span>, <span class="string">"age"</span>: <span class="number">25</span>, <span class="string">"skills"</span>: [<span class="string">"Python"</span>, <span class="string">"Django"</span>]}
+json_string = json.dumps(data, indent=<span class="number">2</span>)
+<span class="keyword">print</span>(json_string)
+
+parsed = json.loads(json_string)
+<span class="keyword">print</span>(parsed[<span class="string">"name"</span>])
+
+<span class="keyword">import</span> requests
+response = requests.get(<span class="string">"https://jsonplaceholder.typicode.com/posts/1"</span>)
+<span class="keyword">if</span> response.status_code == <span class="number">200</span>:
+    <span class="keyword">print</span>(response.json()[<span class="string">"title"</span>])</pre></div>
+            `},
+            { id: 18, title: "Regular Expressions (Regex)", level: "advanced", diff: "एडवांस्ड", content: `
+                <h2>🔍 Regular Expressions (Regex)</h2>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">import</span> re
+
+text = <span class="string">"Email: rahul@email.com, priya@test.org"</span>
+pattern = <span class="string">r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'</span>
+emails = re.findall(pattern, text)
+<span class="keyword">print</span>(emails)
+
+phone = <span class="string">"Call 9876543210"</span>
+censored = re.sub(<span class="string">r'\\d+'</span>, <span class="string">'XXX'</span>, phone)
+<span class="keyword">print</span>(censored)</pre></div>
+            `},
+            { id: 19, title: "Multithreading & Multiprocessing", level: "advanced", diff: "एडवांस्ड", content: `
+                <h2>⚡ Multithreading</h2>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">import</span> threading, time
+
+<span class="keyword">def</span> <span class="function">worker</span>(name, delay):
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">3</span>):
+        <span class="keyword">print</span>(f<span class="string">"{name}: working {i}"</span>)
+        time.sleep(delay)
+
+t1 = threading.Thread(target=<span class="function">worker</span>, args=(<span class="string">"A"</span>, <span class="number">0.5</span>))
+t2 = threading.Thread(target=<span class="function">worker</span>, args=(<span class="string">"B"</span>, <span class="number">0.3</span>))
+t1.start(); t2.start()
+t1.join(); t2.join()
+<span class="keyword">print</span>(<span class="string">"Done!"</span>)</pre></div>
+            `},
+            { id: 20, title: "Database Connectivity (SQLite)", level: "advanced", diff: "एडवांस्ड", content: `
+                <h2>🗄️ SQLite Database</h2>
+                <div class="code-block"><span class="lang-label">Python</span><pre>
+<span class="keyword">import</span> sqlite3
+
+conn = sqlite3.connect(<span class="string">"students.db"</span>)
+cursor = conn.cursor()
+
+cursor.execute(<span class="string">'''CREATE TABLE IF NOT EXISTS students
+    (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, grade TEXT)'''</span>)
+
+cursor.execute(<span class="string">"INSERT INTO students VALUES (1, 'Priya', 17, '12th')"</span>)
+conn.commit()
+
+cursor.execute(<span class="string">"SELECT * FROM students"</span>)
+<span class="keyword">for</span> row <span class="keyword">in</span> cursor.fetchall():
+    <span class="keyword">print</span>(row)
+conn.close()</pre></div>
+            `}
+        ];
+        // ============================================================
+        //  QUIZ DATA
+        // ============================================================
+
+        const QUIZ_DATA = {
+            beginner: [
+                {
+                    question: "Python में variable assign करने का सही तरीका क्या है?",
+                    options: ["var name = 'Rahul'", "name = 'Rahul'", "name: 'Rahul'", "set name = 'Rahul'"],
+                    correct: 1
+                },
+                {
+                    question: "निम्नलिखित में से कौन सा Python का valid data type नहीं है?",
+                    options: ["int", "float", "char", "bool"],
+                    correct: 2
+                },
+                {
+                    question: "String 'Python' का length क्या होगा?",
+                    options: ["5", "6", "7", "8"],
+                    correct: 1
+                },
+                {
+                    question: "Python में comment लिखने के लिए किस symbol का use करते हैं?",
+                    options: ["//", "/* */", "#", "--"],
+                    correct: 2
+                },
+                {
+                    question: "print() function का क्या काम है?",
+                    options: ["Input लेना", "Output दिखाना", "File पढ़ना", "Error देना"],
+                    correct: 1
+                }
+            ],
+            intermediate: [
+                {
+                    question: "List comprehension का सही syntax क्या है?",
+                    options: ["[x for x in range(10)]", "(x for x in range(10))", "{x for x in range(10)}", "for x in range(10): x"],
+                    correct: 0
+                },
+                {
+                    question: "'break' keyword क्या करता है?",
+                    options: ["Loop restart करता है", "Loop से बाहर निकलता है", "Current iteration skip करता है", "Code रोक देता है"],
+                    correct: 1
+                },
+                {
+                    question: "Lambda function क्या होता है?",
+                    options: ["बड़ा function", "Anonymous function", "Built-in function", "Recursive function"],
+                    correct: 1
+                },
+                {
+                    question: "try-except में 'finally' block कब run होता है?",
+                    options: ["सिर्फ error होने पर", "सिर्फ error न होने पर", "हमेशा", "कभी नहीं"],
+                    correct: 2
+                },
+                {
+                    question: "Python में file को append mode में open करने का code क्या है?",
+                    options: ["open('file.txt', 'r')", "open('file.txt', 'w')", "open('file.txt', 'a')", "open('file.txt', 'rw')"],
+                    correct: 2
+                }
+            ],
+            advanced: [
+                {
+                    question: "OOP में 'self' keyword किसे refer करता है?",
+                    options: ["Class को", "Current instance को", "Parent class को", "Module को"],
+                    correct: 1
+                },
+                {
+                    question: "Generator function में 'return' की जगह क्या use होता है?",
+                    options: ["break", "continue", "yield", "stop"],
+                    correct: 2
+                },
+                {
+                    question: "Decorator क्या करता है?",
+                    options: ["Function को delete करता है", "Function को modify करता है", "Variable बनाता है", "Class define करता है"],
+                    correct: 1
+                },
+                {
+                    question: "Multithreading में 'join()' method क्यों use करते हैं?",
+                    options: ["Thread को start करने के लिए", "Thread को stop करने के लिए", "Thread के finish होने का wait करने के लिए", "Thread को restart करने के लिए"],
+                    correct: 2
+                },
+                {
+                    question: "SQLite में query execute करने के बाद data save करने के लिए क्या call करना चाहिए?",
+                    options: ["save()", "commit()", "flush()", "update()"],
+                    correct: 1
+                }
+            ]
+        };
+        // ============================================================
+        //  GAME DATA
+        // ============================================================
+
+        const GAME_QUESTIONS = {
+            basic: [
+                { prompt: "Python में 'Hello' print करने का code लिखें:", answer: "print('Hello')", hint: "print() function use करें" },
+                { prompt: "Variable 'x' में 10 store करने का code:", answer: "x = 10", hint: "assignment operator = use करें" },
+                { prompt: "5 और 3 को add करने का code:", answer: "5 + 3", hint: "+ operator use करें" },
+                { prompt: "'namaste' string का uppercase करने का code:", answer: "'namaste'.upper()", hint: ".upper() method use करें" },
+                { prompt: "List [1,2,3] में 4 add करने का code:", answer: "[1,2,3].append(4)", hint: ".append() method use करें" }
+            ],
+            intermediate: [
+                { prompt: "0 से 4 तक numbers print करने का loop:", answer: "for i in range(5): print(i)", hint: "for loop with range()" },
+                { prompt: "x को 2 से power करने का lambda function:", answer: "lambda x: x ** 2", hint: "lambda x: x ** 2" },
+                { prompt: "Variable 'items' की length check करने का code:", answer: "len(items)", hint: "len() function" },
+                { prompt: "5 को 2 से divide करके integer result लाने का code:", answer: "5 // 2", hint: "// operator use करें" },
+                { prompt: "String 'Hello' और 'World' को concatenate करने का code:", answer: "'Hello' + 'World'", hint: "+ operator" }
+            ],
+            advanced: [
+                { prompt: "Empty class 'Car' define करने का code:", answer: "class Car:\n    pass", hint: "class keyword + pass" },
+                { prompt: "List of numbers को square करने का list comprehension:", answer: "[x**2 for x in numbers]", hint: "[expression for item in list]" },
+                { prompt: "Function को decorator '@timer' लगाने का syntax:", answer: "@timer\ndef func(): pass", hint: "@decorator_name" },
+                { prompt: "Generator function जो 'hello' yield करे:", answer: "def gen():\n    yield 'hello'", hint: "def + yield" },
+                { prompt: "JSON string को Python dict में convert करने का code:", answer: "json.loads(json_string)", hint: "json.loads()" }
+            ]
+        };
+
+        // ============================================================
+        //  PRACTICE EXERCISES
+        // ============================================================
+
+        const PRACTICE_EXERCISES = {
+            output: {
+                instruction: "नीचे दिए गए code का आउटपुट बताएं (या code run करके देखें):",
+                template: `# आउटपुट क्या होगा?\nx = 5\ny = 3\nprint("Sum:", x + y)\nprint("Product:", x * y)`,
+                expected: "Sum: 8\\nProduct: 15"
+            },
+            variables: {
+                instruction: "Variables use करके अपना नाम और उम्र print करें:",
+                template: `# अपना नाम और उम्र print करें\nname = "आपका नाम"\nage = 20\nprint(f"My name is {name} and I'm {age} years old.")`
+            },
+            loops: {
+                instruction: "1 से 10 तक की संख्याओं का square print करने का loop लिखें:",
+                template: `# 1 से 10 तक square print करें\nfor i in range(1, 11):\n    print(f"Square of {i} is {i*i}")`
+            },
+            functions: {
+                instruction: "एक function बनाएं जो दो numbers ले और उनका sum return करे:",
+                template: `# Function define करें\ndef add(a, b):\n    return a + b\n\nresult = add(10, 20)\nprint("Sum:", result)`
+            },
+            lists: {
+                instruction: "एक list बनाएं, उसमें items जोड़ें और print करें:",
+                template: `# List के साथ काम करें\nfruits = ["apple", "banana", "cherry"]\nfruits.append("mango")\nfruits.remove("banana")\nprint("Fruits:", fruits)\nprint("Total fruits:", len(fruits))`
+            }
+        };
+        // ============================================================
+        //  STATE
+        // ============================================================
+
+        let currentMode = 'home';
+        let currentLessonIndex = 0;
+        let currentQuizLevel = 'beginner';
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizSubmitted = false;
+        let gameScore = 0;
+        let gameLevel = 1;
+        let gameStreak = 0;
+        let gameCurrentQ = 0;
+        let gameDifficulty = 'basic';
+        let gameTimer = 30;
+        let gameTimerInterval = null;
+        let currentPractice = 'output';
+
+        // ============================================================
+        //  FUNCTIONS
+        // ============================================================
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.content-area').forEach(el => el.classList.remove('active'));
+            document.getElementById(mode + '-section')?.classList.add('active');
+            document.querySelectorAll('.nav-links button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            if (mode === 'lessons') renderLesson(currentLessonIndex);
+            if (mode === 'quiz') renderQuiz();
+            if (mode === 'game') renderGame();
+            if (mode === 'practice') renderPractice(currentPractice);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.nav-links button').forEach(btn => {
+            btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+        });
+
+        // ===== LESSONS =====
+        function renderLesson(index) {
+            const lesson = LESSONS[index];
+            if (!lesson) return;
+            currentLessonIndex = index;
+            const container = document.getElementById('lesson-container');
+            const total = LESSONS.length;
+            const progress = Math.round(((index + 1) / total) * 100);
+
+            container.innerHTML = `
+                <div class="lesson-nav">
+                    <div class="track-info">
+                        <span class="level" style="background: ${lesson.level === 'beginner' ? 'var(--accent3)' : lesson.level === 'intermediate' ? 'var(--accent4)' : 'var(--accent5)'}">${lesson.diff}</span>
+                        <span>पाठ ${index + 1} / ${total}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="fill" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="nav-buttons">
+                        <button onclick="prevLesson()" ${index === 0 ? 'disabled style="opacity:0.4"' : ''}>◀ पिछला</button>
+                        <button onclick="nextLesson()" ${index === total - 1 ? 'disabled style="opacity:0.4"' : ''}>अगला ▶</button>
+                    </div>
+                </div>
+                <div class="lesson-content">${lesson.content}</div>
+                <div style="text-align:center;margin-top:2rem;">
+                    <button onclick="switchMode('quiz')" style="background:var(--accent);color:#000;border:none;padding:0.8rem 2rem;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;">🧠 क्विज़ दें</button>
+                    <button onclick="switchMode('practice')" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);padding:0.8rem 2rem;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;margin-left:1rem;">💻 प्रैक्टिस करें</button>
+                </div>
+            `;
+        }
+
+        function nextLesson() { if (currentLessonIndex < LESSONS.length - 1) renderLesson(currentLessonIndex + 1); }
+        function prevLesson() { if (currentLessonIndex > 0) renderLesson(currentLessonIndex - 1); }
+
+        document.addEventListener('keydown', (e) => {
+            if (currentMode === 'lessons') {
+                if (e.key === 'ArrowRight') nextLesson();
+                if (e.key === 'ArrowLeft') prevLesson();
+            }
+        });
+        // ===== QUIZ TABS =====
+        document.querySelectorAll('#quiz-tabs button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#quiz-tabs button').forEach(b => b.classList.remove('active-tab'));
+                btn.classList.add('active-tab');
+                currentQuizLevel = btn.dataset.quiz;
+                currentQuizIndex = 0;
+                quizScore = 0;
+                quizSubmitted = false;
+                renderQuiz();
+            });
+        });
+
+        function renderQuiz() {
+            const questions = QUIZ_DATA[currentQuizLevel];
+            if (!questions) return;
+            const container = document.getElementById('quiz-container');
+
+            if (quizSubmitted) {
+                container.innerHTML = `
+                    <div class="quiz-result">
+                        <div class="score">${quizScore} / ${questions.length}</div>
+                        <p style="color:var(--text-secondary);font-size:1.2rem;margin:1rem 0;">
+                            ${quizScore === questions.length ? '🎉 परफेक्ट! आप Python में माहिर हैं!' : quizScore >= questions.length * 0.6 ? '👍 अच्छा प्रदर्शन!' : '📚 और पढ़ाई करें!'}
+                        </p>
+                        <button onclick="quizSubmitted=false;currentQuizIndex=0;quizScore=0;renderQuiz();">🔄 दोबारा दें</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<div class="tabs" style="margin-bottom:1rem;">`;
+            questions.forEach((q, i) => {
+                html += `<button class="${i === currentQuizIndex ? 'active-tab' : ''}" onclick="currentQuizIndex=${i};renderQuiz();">प्रश्न ${i+1}</button>`;
+            });
+            html += `</div>`;
+
+            const q = questions[currentQuizIndex];
+            if (!q) return;
+
+            html += `<div class="quiz-question"><div class="q-text">${currentQuizIndex + 1}. ${q.question}</div><div class="options">`;
+            q.options.forEach((opt, i) => {
+                html += `<label><input type="radio" name="q${currentQuizIndex}" value="${i}" onchange="checkQuizAnswer(${currentQuizIndex}, ${i})"> ${opt}</label>`;
+            });
+            html += `</div></div>`;
+
+            html += `
+                <div style="display:flex;justify-content:space-between;margin-top:1.5rem;">
+                    <button onclick="if(${currentQuizIndex} > 0) { currentQuizIndex--; renderQuiz(); }" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:0.6rem 1.5rem;border-radius:var(--radius-sm);cursor:pointer;" ${currentQuizIndex === 0 ? 'disabled style="opacity:0.4"' : ''}>◀ पिछला</button>
+                    <button onclick="if(${currentQuizIndex} < ${questions.length - 1}) { currentQuizIndex++; renderQuiz(); } else { quizSubmitted = true; renderQuiz(); }" style="background:var(--accent);color:#000;border:none;padding:0.6rem 1.5rem;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;">${currentQuizIndex < questions.length - 1 ? 'अगला ▶' : '📊 रिजल्ट देखें'}</button>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function checkQuizAnswer(qIndex, selected) {
+            const questions = QUIZ_DATA[currentQuizLevel];
+            const q = questions[qIndex];
+            if (!q) return;
+            const labels = document.querySelectorAll(`.quiz-question .options label`);
+            labels.forEach((label, i) => {
+                label.classList.remove('correct', 'incorrect');
+                if (i === q.correct) label.classList.add('correct');
+                if (i === selected && selected !== q.correct) label.classList.add('incorrect');
+            });
+            document.querySelectorAll(`input[name="q${qIndex}"]`).forEach(inp => inp.disabled = true);
+            if (selected === q.correct) quizScore++;
+            showToast(selected === q.correct ? '✅ सही जवाब!' : '❌ गलत जवाब!');
+        }
+        // ===== GAME =====
+        document.querySelectorAll('.game-levels button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.game-levels button').forEach(b => b.classList.remove('active-lvl'));
+                btn.classList.add('active-lvl');
+                gameDifficulty = btn.dataset.gameLvl;
+                resetGame();
+                renderGame();
+            });
+        });
+
+        function resetGame() {
+            gameScore = 0;
+            gameLevel = 1;
+            gameStreak = 0;
+            gameCurrentQ = 0;
+            document.getElementById('game-score').textContent = '0';
+            document.getElementById('game-level-display').textContent = '1';
+            document.getElementById('game-streak').textContent = '0';
+        }
+
+        function renderGame() {
+            const questions = GAME_QUESTIONS[gameDifficulty];
+            if (!questions || questions.length === 0) return;
+            const container = document.getElementById('game-container');
+
+            if (gameCurrentQ >= questions.length) {
+                container.innerHTML = `
+                    <div class="quiz-result">
+                        <div style="font-size:4rem;margin-bottom:1rem;">🏆</div>
+                        <div class="score">${gameScore} points</div>
+                        <h3 style="margin:1rem 0;color:var(--accent);">Level ${gameLevel} Complete!</h3>
+                        <p style="color:var(--text-secondary);">Streak: ${gameStreak} 🔥</p>
+                        <div style="margin-top:1.5rem;">
+                            <button onclick="resetGame();renderGame();" style="background:var(--accent);color:#000;border:none;padding:0.8rem 2rem;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;margin-right:0.5rem;">🔄 खेलें फिर से</button>
+                            <button onclick="switchMode('lessons')" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);padding:0.8rem 2rem;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;">📚 पाठ्यक्रम देखें</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = questions[gameCurrentQ];
+            container.innerHTML = `
+                <div class="game-question">
+                    <h3 style="color:var(--accent);margin-bottom:1rem;">🎯 Question ${gameCurrentQ + 1} / ${questions.length}</h3>
+                    <p style="color:var(--text-secondary);margin-bottom:0.5rem;">${q.prompt}</p>
+                    <div class="code-display" id="game-code-display">
+                        <span id="game-code-text" style="color:#546e7a;">✏️ अपना code नीचे लिखें...</span>
+                    </div>
+                    <div class="game-input-area">
+                        <input type="text" id="game-input" placeholder="Code यहाँ लिखें..." onkeydown="if(event.key==='Enter') checkGameAnswer()" autofocus>
+                        <button onclick="checkGameAnswer()">✅ Submit</button>
+                        <button onclick="showGameHint()" style="background:var(--accent4);color:#000;border:none;padding:0.8rem 1.5rem;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;">💡 Hint</button>
+                    </div>
+                    <div class="game-feedback" id="game-feedback"></div>
+                </div>
+                <div class="game-stats" style="margin-top:1rem;">
+                    <div class="stat"><div class="value" style="color:var(--accent4)">${gameScore}</div><div class="label">🎯 Score</div></div>
+                    <div class="stat"><div class="value" style="color:var(--accent3)">${gameStreak}</div><div class="label">🔥 Streak</div></div>
+                </div>
+            `;
+            document.getElementById('game-input')?.focus();
+            startGameTimer();
+        }
+
+        function checkGameAnswer() {
+            const input = document.getElementById('game-input');
+            const feedback = document.getElementById('game-feedback');
+            const questions = GAME_QUESTIONS[gameDifficulty];
+            const q = questions[gameCurrentQ];
+            if (!input || !q) return;
+            const userAnswer = input.value.trim().replace(/\s+/g, ' ');
+            const correctAnswer = q.answer.trim().replace(/\s+/g, ' ');
+            const isCorrect = userAnswer.toLowerCase().replace(/'/g, '"') === correctAnswer.toLowerCase().replace(/'/g, '"');
+
+            if (isCorrect) {
+                feedback.textContent = '✅ सही! बहुत बढ़िया! 🎉';
+                feedback.className = 'game-feedback correct';
+                gameScore += 10 + (gameStreak * 2);
+                gameStreak++;
+                document.getElementById('game-score').textContent = gameScore;
+                document.getElementById('game-streak').textContent = gameStreak;
+                setTimeout(() => {
+                    gameCurrentQ++;
+                    if (gameCurrentQ % 3 === 0 && gameCurrentQ > 0) {
+                        gameLevel++;
+                        document.getElementById('game-level-display').textContent = gameLevel;
+                    }
+                    renderGame();
+                }, 1500);
+            } else {
+                feedback.textContent = '❌ गलत! सही answer: ' + q.answer;
+                feedback.className = 'game-feedback incorrect';
+                gameStreak = 0;
+                document.getElementById('game-streak').textContent = '0';
+                setTimeout(() => { gameCurrentQ++; renderGame(); }, 2000);
+            }
+            input.value = '';
+            resetGameTimer();
+        }
+
+        function showGameHint() {
+            const questions = GAME_QUESTIONS[gameDifficulty];
+            const q = questions[gameCurrentQ];
+            const feedback = document.getElementById('game-feedback');
+            if (feedback && q) {
+                feedback.textContent = '💡 Hint: ' + q.hint;
+                feedback.className = 'game-feedback';
+                gameScore = Math.max(0, gameScore - 2);
+                document.getElementById('game-score').textContent = gameScore;
+            }
+        }
+
+        function startGameTimer() {
+            resetGameTimer();
+            gameTimer = 30;
+            document.getElementById('game-timer').textContent = gameTimer;
+            gameTimerInterval = setInterval(() => {
+                gameTimer--;
+                document.getElementById('game-timer').textContent = gameTimer;
+                if (gameTimer <= 0) {
+                    clearInterval(gameTimerInterval);
+                    const feedback = document.getElementById('game-feedback');
+                    if (feedback) {
+                        feedback.textContent = '⏰ Time up! अगला question...';
+                        feedback.className = 'game-feedback incorrect';
+                    }
+                    gameStreak = 0;
+                    document.getElementById('game-streak').textContent = '0';
+                    setTimeout(() => { gameCurrentQ++; renderGame(); }, 1500);
+                }
+            }, 1000);
+        }
+
+        function resetGameTimer() {
+            if (gameTimerInterval) {
+                clearInterval(gameTimerInterval);
+                gameTimerInterval = null;
+            }
+        }
+        // ===== PRACTICE =====
+        document.querySelectorAll('#practice-tabs button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#practice-tabs button').forEach(b => b.classList.remove('active-tab'));
+                btn.classList.add('active-tab');
+                currentPractice = btn.dataset.practice;
+                renderPractice(currentPractice);
+            });
+        });
+
+        function renderPractice(type) {
+            const ex = PRACTICE_EXERCISES[type];
+            if (!ex) return;
+            const container = document.getElementById('practice-container');
+            container.innerHTML = `
+                <div style="margin-bottom:1.5rem;padding:1rem;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);">
+                    <p style="color:var(--accent);font-weight:600;">📝 ${ex.instruction}</p>
+                </div>
+                <div class="practice-editor">
+                    <textarea id="practice-code">${ex.template}</textarea>
+                    <div class="practice-output" id="practice-output">▶️ Run करने पर आउटपुट यहाँ दिखेगा...</div>
+                </div>
+                <div class="practice-controls">
+                    <button onclick="runPractice()">▶️ Run करें</button>
+                    <button class="secondary" onclick="resetPractice()">🔄 Reset</button>
+                </div>
+            `;
+        }
+
+        function runPractice() {
+            const code = document.getElementById('practice-code')?.value;
+            const output = document.getElementById('practice-output');
+            if (!code || !output) return;
+            try {
+                let result = '';
+                const printMatches = code.match(/print\(([^)]+)\)/g);
+                if (printMatches) {
+                    printMatches.forEach(m => {
+                        const content = m.slice(7, -1);
+                        try {
+                            const evaluated = new Function('return ' + content)();
+                            result += String(evaluated) + '\n';
+                        } catch { result += content + '\n'; }
+                    });
+                }
+                output.innerHTML = result.trim() ? '<span class="success">' + result.replace(/\n/g, '<br>') + '</span>' : '<span style="color:var(--text-secondary);">✅ Code run हुआ</span>';
+            } catch (e) {
+                output.innerHTML = '<span class="error">❌ Error: ' + e.message + '</span>';
+            }
+        }
+
+        function resetPractice() { renderPractice(currentPractice); }
+
+        // ===== PLAYGROUND =====
+        function runPlayground() {
+            const code = document.getElementById('playground-code')?.value;
+            const output = document.getElementById('playground-output');
+            if (!code || !output) return;
+            try {
+                let result = '';
+                const printMatches = code.match(/print\(([^)]+)\)/g);
+                if (printMatches) {
+                    printMatches.forEach(m => {
+                        const content = m.slice(7, -1);
+                        try {
+                            const evaluated = new Function('return ' + content)();
+                            result += String(evaluated) + '\n';
+                        } catch { result += content + '\n'; }
+                    });
+                }
+                if (!printMatches && code.includes('print(f"')) {
+                    const fMatches = code.match(/print\(f"([^"]+)"\)/g);
+                    if (fMatches) {
+                        fMatches.forEach(m => {
+                            const content = m.slice(8, -3);
+                            const processed = content.replace(/\{[^}]+\}/g, (match) => {
+                                try { return String(new Function('return ' + match.slice(1, -1))()); }
+                                catch { return match; }
+                            });
+                            result += processed + '\n';
+                        });
+                    }
+                }
+                output.innerHTML = result.trim() ? '<span class="success">' + result.replace(/\n/g, '<br>') + '</span>' : '<span style="color:var(--text-secondary);">✅ Done</span>';
+            } catch (e) {
+                output.innerHTML = '<span class="error">❌ Error: ' + e.message + '</span>';
+            }
+        }
+
+        function clearPlayground() {
+            document.getElementById('playground-code').value = '# अपना Python कोड यहाँ लिखें...\nprint(\'Hello, Code Nest!\')';
+            document.getElementById('playground-output').innerHTML = '▶️ रन करने पर आउटपुट यहाँ दिखेगा...';
+        }
+
+        function loadPlaygroundExample() {
+            document.getElementById('playground-code').value = '# 🐍 Code Nest - उदाहरण\n\nname = "Rahul"\nage = 25\nprint(f"नाम: {name}, उम्र: {age}")\n\nnumbers = [1, 2, 3, 4, 5]\nprint("Numbers:", numbers)\n\nfor i in range(1, 6):\n    print(f"Square of {i} = {i*i}")\n\ndef greet(person):\n    return f"Namaste, {person}! 👋"\n\nprint(greet("Code Nest"))';
+            document.getElementById('playground-output').innerHTML = '▶️ रन करने पर आउटपुट यहाँ दिखेगा...';
+        }
+
+        // ===== TOAST =====
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ===== INIT =====
+        renderLesson(0);
+        renderQuiz();
+        renderGame();
+        renderPractice('output');
+    </script>
+</body>
+</html>
